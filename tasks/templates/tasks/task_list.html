@@ -1,0 +1,62 @@
+{% extends "tasks/base.html" %}
+
+{% block content %}
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-6">
+    <input class="form-control" name="q" value="{{ q }}" placeholder="Search tasks...">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary">Search</button>
+  </div>
+</form>
+
+<table class="table table-striped bg-white">
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Priority</th>
+      <th>Due</th>
+      <th>Status</th>
+      <th></th>
+    </tr>
+  </thead>
+
+  <tbody>
+  {% for t in tasks %}
+    <tr>
+      <td class="{% if t.is_done %}text-decoration-line-through text-muted{% endif %}">
+        {{ t.title }}
+      </td>
+
+      <td>{{ t.get_priority_display }}</td>
+
+      <td>{{ t.due_date|date:"d M Y"|default:"-" }}</td>
+
+      <td>
+        <form method="post" action="{% url 'tasks:toggle' t.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline-success">
+            {% if t.is_done %}Reopen{% else %}Done{% endif %}
+          </button>
+        </form>
+      </td>
+
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-primary"
+           href="{% url 'tasks:update' t.pk %}">Edit</a>
+
+        <a class="btn btn-sm btn-outline-danger"
+           href="{% url 'tasks:delete' t.pk %}">Delete</a>
+      </td>
+    </tr>
+
+  {% empty %}
+    <tr>
+      <td colspan="5" class="text-center text-muted">No tasks found.</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

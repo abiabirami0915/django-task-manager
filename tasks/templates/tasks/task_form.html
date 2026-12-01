@@ -1,0 +1,26 @@
+{% extends "tasks/base.html" %}
+
+{% block content %}
+<h3>{{ title }}</h3>
+
+<form method="post" class="col-md-7">
+  {% csrf_token %}
+
+  {% for f in form %}
+    <div class="mb-3">
+      <label class="form-label" for="{{ f.id_for_label }}">
+        {{ f.label }}
+      </label>
+
+      {{ f }}
+
+      {% for e in f.errors %}
+        <div class="text-danger small">{{ e }}</div>
+      {% endfor %}
+    </div>
+  {% endfor %}
+
+  <button class="btn btn-primary">Save</button>
+  <a class="btn btn-secondary" href="{% url 'tasks:list' %}">Cancel</a>
+</form>
+{% endblock %}
